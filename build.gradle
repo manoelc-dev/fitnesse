@@ -32,7 +32,14 @@ plugins {
 apply plugin: "info.solidsoft.pitest"
 
 group = 'org.fitnesse'
-version = new Date().format('yyyyMMdd')
+// Honor `-Pversion=...` (bazelbub passes the target version this way) and
+// only fall back to today's date when no explicit version is provided.
+// Without this, the upstream `version = new Date().format('yyyyMMdd')`
+// would shadow the project property and the produced jar would not
+// match the bazelbub-expected filename (fitnesse-<targetVersion>.jar).
+version = (project.hasProperty('version') && project.property('version') != 'unspecified')
+        ? project.property('version')
+        : new Date().format('yyyyMMdd')
 
 println "Building FitNesse v${project.version}..."
 
