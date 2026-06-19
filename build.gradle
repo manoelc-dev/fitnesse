@@ -111,8 +111,10 @@ task createUpdateLists(type: WikiFileListBuilderTask) {
   outputDirectory = "${sourceSets.main.output.resourcesDir}/Resources"
 
   files = {
-    // Make sure only files in version control are added to the default wiki contents
-    "git ls-files FitNesseRoot".execute().text.readLines()
+    // Replaced `git ls-files FitNesseRoot` (which requires the `git` binary at
+    // build time) with a fileTree walk. For a clean source-extract this yields
+    // the same set of files git would have tracked.
+    fileTree(dir: 'FitNesseRoot').files.collect { relativePath(it) }
   }
 
   doNotReplaceFiles = [
